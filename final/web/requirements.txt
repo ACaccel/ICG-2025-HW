@@ -1,0 +1,6 @@
+flask
+opencv-contrib-python
+rembg
+onnxruntime
+pillow
+numpy

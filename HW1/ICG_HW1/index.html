@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>ICG - HW1</title>
+    <meta charset="utf-8">
+    <script type="text/javascript" src="./js/glMatrix-0.9.5.min.js"></script>
+    <script type="text/javascript" src="./js/webgl-utils.js"></script>
+    <script type="text/javascript" src="./js/webgl-setup.js"></script>
+    
+    <!-- shaders -->
+    <script type="text/javascript" src="./shaders/flat.js"></script>
+    <script type="text/javascript" src="./shaders/gouraud.js"></script>
+    <script type="text/javascript" src="./shaders/phong.js"></script>
+    <script type="text/javascript" src="./shaders/toon.js"></script>
+    <script id="flatFragmentShader" type="fragment"></script>
+    <script id="flatVertexShader" type="vertex"></script>
+    <script id="gouraudFragmentShader" type="fragment"></script>
+    <script id="gouraudVertexShader" type="vertex"></script>
+    <script id="phongFragmentShader" type="fragment"></script>
+    <script id="phongVertexShader" type="vertex"></script>
+    <script id="toonFragmentShader" type="fragment"></script>
+    <script id="toonVertexShader" type="vertex"></script>
+    <script type="text/javascript">
+        const initShaderSource = () => {
+            document.getElementById("flatFragmentShader").textContent = flatFragmentShader;
+            document.getElementById("flatVertexShader").textContent = flatVertexShader;
+            document.getElementById("gouraudFragmentShader").textContent = gouraudFragmentShader;
+            document.getElementById("gouraudVertexShader").textContent = gouraudVertexShader;
+            document.getElementById("phongFragmentShader").textContent = phongFragmentShader;
+            document.getElementById("phongVertexShader").textContent = phongVertexShader;
+            document.getElementById("toonFragmentShader").textContent = toonFragmentShader;
+            document.getElementById("toonVertexShader").textContent = toonVertexShader;
+        }
+    </script>
+
+    <!-- CSS -->
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            display: flex;
+            width: 100%;
+        }
+        .controls {
+            width: 35%;
+            padding-right: 20px;
+        }
+        .canvas-container {
+            width: 60%;
+        }
+        .section {
+            margin-bottom: 10px;
+            padding: 15px;
+            background-color: #f5f5f5;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        h2 {
+            margin-top: 0;
+            color: #333;
+        }
+        canvas {
+            border: 1px solid #ddd;
+            background-color: #fff;
+        }
+        .transform-row {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        .transform-label {
+            width: 80px;
+            font-weight: bold;
+        }
+        .axis-control {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            flex: 1;
+            margin-right: 10px;
+        }
+        .axis-control:last-child {
+            margin-right: 0;
+        }
+        .axis-control label {
+            margin-bottom: 5px;
+        }
+        .axis-control input {
+            width: 100%;
+        }
+        .radio-group label {
+            margin-right: 15px;
+            width: auto;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body onload="webGLStart()">
+    <h1>ICG - HW1</h1>
+    
+    <div class="container">
+        <div class="controls">
+            <!-- Select Object -->
+            <div class="section">
+                <h2>Select Object</h2>
+                <div class="radio-group">
+                    <div class="checkbox-control">
+                        <input type="checkbox" id="apply-setting" name="apply-setting" checked>
+                        <label for="apply-setting">Apply setting</label>
+                    </div>
+
+                    <input type="radio" id="Easter" name="object" value="Easter" checked>
+                    <label for="Easter">Easter</label>
+                    
+                    <input type="radio" id="Mig27" name="object" value="Mig27">
+                    <label for="Mig27">Mig27</label>
+                    
+                    <input type="radio" id="Car_road" name="object" value="Car_road">
+                    <label for="Car_road">Car_road</label>
+                </div>
+            </div>
+
+            <!-- shading type -->
+            <div class="section">
+                <h2>Shading Type</h2>
+                <div class="radio-group">
+                    <input type="radio" id="flat-shading" name="shading" value="flat" checked>
+                    <label for="flat-shading">Flat</label>
+                    
+                    <input type="radio" id="gouraud-shading" name="shading" value="gouraud">
+                    <label for="gouraud-shading">Gouraud</label>
+                    
+                    <input type="radio" id="phong-shading" name="shading" value="phong">
+                    <label for="phong-shading">Phong</label>
+
+                    <input type="radio" id="toon-shading" name="shading" value="toon">
+                    <label for="toon-shading">Toon</label>
+                </div>
+            </div>
+            
+            <!-- translate, rotate, scale, shear -->
+            <div class="section">
+                <h2>Transformation</h2>
+                <div class="transform-row">
+                    <div class="transform-label">Translate:</div>
+                    <div class="axis-control">
+                        <label for="translate-x">X: <output id="translate-x-value">0</output></label>
+                        <input type="range" id="translate-x" min="-5" max="5" value="0" step="0.01">
+                    </div>
+                    <div class="axis-control">
+                        <label for="translate-y">Y: <output id="translate-y-value">0</output></label>
+                        <input type="range" id="translate-y" min="-5" max="5" value="0" step="0.01">
+                    </div>
+                    <div class="axis-control">
+                        <label for="translate-z">Z: <output id="translate-z-value">0</output></label>
+                        <input type="range" id="translate-z" min="-5" max="5" value="0" step="0.01">
+                    </div>
+                </div>
+                
+                <div class="transform-row">
+                    <div class="transform-label">Rotate:</div>
+                    <div class="axis-control">
+                        <label for="rotate-x">X: <output id="rotate-x-value">180</output>°</label>
+                        <input type="range" id="rotate-x" min="0" max="360" value="180" step="0.1">
+                    </div>
+                    <div class="axis-control">
+                        <label for="rotate-y">Y: <output id="rotate-y-value">180</output>°</label>
+                        <input type="range" id="rotate-y" min="0" max="360" value="180" step="0.1">
+                    </div>
+                    <div class="axis-control">
+                        <label for="rotate-z">Z: <output id="rotate-z-value">180</output>°</label>
+                        <input type="range" id="rotate-z" min="0" max="360" value="180" step="0.1">
+                    </div>
+                </div>
+                
+                <div class="transform-row">
+                    <div class="transform-label">Scale:</div>
+                    <div class="axis-control">
+                        <label for="scale"><output id="scale-value">0.5</output></label>
+                        <input type="range" id="scale" min="0.1" max="1" value="0.5" step="0.001">
+                    </div>
+                    <div class="transform-label">Shear:</div>
+                    <div class="axis-control">
+                        <label for="shear"><output id="shear-value">90</output></label>
+                        <input type="range" id="shear" min="0" max="90" value="90" step="0.01">
+                    </div>
+                    <div class="transform-label">Clip:</div>
+                    <div class="axis-control">
+                        <label for="clip">X: <output id="clip-value">-2</output></label>
+                        <input type="range" id="clip" min="-2" max="2" value="-2" step="0.01">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Light -->
+            <div class="section">
+                <h2>Light Position</h2>
+                <div class="transform-row">
+                    <div class="transform-label">Light 1:</div>
+                    <div class="axis-control">
+                        <label for="light1-x">X: <output id="light1-x-value">0</output></label>
+                        <input type="range" id="light1-x" min="-50" max="50" value="0" step="0.1">
+                    </div>
+                    <div class="axis-control">
+                        <label for="light1-y">Y: <output id="light1-y-value">0</output></label>
+                        <input type="range" id="light1-y" min="-50" max="50" value="0" step="0.1">
+                    </div>
+                    <div class="axis-control">
+                        <label for="light1-z">Z: <output id="light1-z-value">0</output></label>
+                        <input type="range" id="light1-z" min="-50" max="50" value="0" step="0.1">
+                    </div>
+                </div>
+                <div class="transform-row">
+                    <div class="transform-label">Light 2:</div>
+                    <div class="axis-control">
+                        <label for="light2-x">X: <output id="light2-x-value">0</output></label>
+                        <input type="range" id="light2-x" min="-50" max="50" value="0" step="0.1">
+                    </div>
+                    <div class="axis-control">
+                        <label for="light2-y">Y: <output id="light2-y-value">0</output></label>
+                        <input type="range" id="light2-y" min="-50" max="50" value="0" step="0.1">
+                    </div>
+                    <div class="axis-control">
+                        <label for="light2-z">Z: <output id="light2-z-value">0</output></label>
+                        <input type="range" id="light2-z" min="-50" max="50" value="0" step="0.1">
+                    </div>
+                </div>
+                <div class="transform-row">
+                    <div class="transform-label">Light 3:</div>
+                    <div class="axis-control">
+                        <label for="light3-x">X: <output id="light3-x-value">0</output></label>
+                        <input type="range" id="light3-x" min="-50" max="50" value="0" step="0.1">
+                    </div>
+                    <div class="axis-control">
+                        <label for="light3-y">Y: <output id="light3-y-value">0</output></label>
+                        <input type="range" id="light3-y" min="-50" max="50" value="0" step="0.1">
+                    </div>
+                    <div class="axis-control">
+                        <label for="light3-z">Z: <output id="light3-z-value">0</output></label>
+                        <input type="range" id="light3-z" min="-50" max="50" value="0" step="0.1">
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Right side WebGL canvas -->
+        <div class="canvas-container">
+            <canvas id="ICG-canvas" width="1200" height="800"></canvas>
+        </div>
+    </div>
+
+    <script>
+        // Script to update the output values when sliders change
+        document.querySelectorAll('input[type="range"]').forEach(function(slider) {
+            slider.addEventListener('input', function() {
+                document.getElementById(this.id + '-value').textContent = this.value;
+            });
+        });
+
+        // Update the output values on page load
+        document.addEventListener("DOMContentLoaded", function() {
+            let sliders = document.querySelectorAll('input[type="range"]');
+            sliders.forEach(function(slider) {
+                document.getElementById(slider.id + '-value').textContent = slider.value;
+            });
+        });
+    </script>
+</body>
+
+</html>
